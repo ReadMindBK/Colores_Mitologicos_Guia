@@ -76,16 +76,9 @@
        BOTÓN INVISIBLE SOBRE EL CARTEL
        ===================================== */
 
-    /* Ancho de la zona clickeable */
     --ancho-boton-cartel: 75%;
-
-    /* Alto de la zona clickeable */
     --alto-boton-cartel: 90%;
-
-    /* Posición horizontal */
     --posicion-boton-cartel-x: 50%;
-
-    /* Posición vertical */
     --posicion-boton-cartel-y: 50%;
 
 }
@@ -172,8 +165,11 @@ body {
     pointer-events: none;
 }
 
+/* El círculo rosa de fondo queda transparente.
+   El trazo de progreso dibuja el aro rosa. */
+
 .circulo-rosa {
-    fill: var(--color-aro-rosa);
+    fill: none;
 }
 
 .circulo-violeta {
@@ -192,11 +188,12 @@ body {
 .progress {
     fill: none;
     stroke: var(--color-progreso);
-    stroke-width: 4;
+    stroke-width: var(--grosor-rosa);
     stroke-linecap: round;
+    stroke-linejoin: round;
 
-    transform: rotate(-90deg);
-    transform-origin: 50% 50%;
+    /* Sin rotaciones ni reflejos.
+       El sentido está definido por el trazado SVG. */
 
     transition: stroke-dashoffset 0.15s linear;
 }
@@ -445,9 +442,10 @@ body {
 
         <div class="ring" id="ring">
 
-            <svg viewBox="0 0 100 100"
-                 preserveAspectRatio="none"
-                 aria-hidden="true">
+            <svg
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                aria-hidden="true">
 
                 <circle
                     class="circulo-rosa"
@@ -470,13 +468,23 @@ body {
                     r="calc(50 - var(--grosor-rosa) - var(--grosor-violeta))">
                 </circle>
 
-                <circle
-                    id="progress"
-                    class="progress"
-                    cx="50"
-                    cy="50"
-                    r="45">
-                </circle>
+                <!--
+                    TRAZADO DEL PROGRESO:
+                    Comienza arriba y recorre el círculo
+                    en sentido antihorario.
+                -->
+
+<path
+    id="progress"
+    class="progress"
+    d="
+        M 50 5
+        A 45 45 0 0 1 95 50
+        A 45 45 0 0 1 50 95
+        A 45 45 0 0 1 5 50
+        A 45 45 0 0 1 50 5
+    ">
+</path>
 
             </svg>
 
@@ -583,7 +591,10 @@ const radio = 45;
 
 const C = 2 * Math.PI * radio;
 
-progress.style.strokeDasharray = C;
+/* Un tramo pintado y otro vacío, ambos
+   de la longitud de toda la circunferencia. */
+
+progress.style.strokeDasharray = `${C} ${C}`;
 
 progress.style.strokeDashoffset = 0;
 
@@ -711,14 +722,13 @@ music.addEventListener("loadedmetadata", () => {
    ACCIÓN DEL BOTÓN DEL CARTEL
    ===================================== */
 
-/*
-   El botón está preparado.
-   Cuando definas qué página o contenido debe abrir,
-   se agrega aquí la acción correspondiente.
-*/
-
 botonCartel.addEventListener("click", () => {
-    window.open("https://readmindbk.github.io/ScannerMind", "_blank");
+
+    window.open(
+        "https://readmindbk.github.io/ScannerMind",
+        "_blank"
+    );
+
 });
 
 
